@@ -1,4 +1,4 @@
-// Builds the pack, boots the local 26.3 test server with it and runs checks:
+// Builds the pack, boots the local test server (MC_VERSION, default 26.3) with it and runs checks:
 //   1. the pack loads with no errors
 //   2. every catalog entry is a valid item and its "plain stack" filter matches it
 //   3. the shop chest: placing, every page of every category, clicks, buying, closing
@@ -6,6 +6,7 @@
 // A stand-in entity plays the player, so real inventories and the client's chest
 // screen are not covered here - see PLAYTEST.md.
 import { build } from '../build.mjs';
+import { PAY } from '../src/modules/income.mjs';
 import { full, connect } from './server.mjs';
 
 const fails = [];
@@ -50,6 +51,8 @@ async function view(label) {
 
 // ---- setup -----------------------------------------------------------------------------
 await run('forceload add 0 0');
+// a fresh world loads the forced chunk a moment later; summoning before that does nothing
+for (let i = 0; i < 100 && !/passed/i.test(await run('execute if loaded 0 100 0')); i++) await new Promise((res) => setTimeout(res, 100));
 await run('kill @e[tag=tp]');
 await run('kill @e[type=minecraft:marker]');
 await run('kill @e[type=minecraft:item]');
@@ -286,6 +289,40 @@ await setScore(WHO, objOf('minecraft.mined:minecraft.stone'), 50);
 await as('income/scan');
 ok((await score(WHO, 've.bal')) === 30, 'the pay multiplier doubles income');
 await setScore('#paypct', 've.cfg', 100);
+
+// every block, ore, mob and statistic that pays, at its own rate (tenths of a coin per unit)
+const rates = [];
+for (const [kind, rows] of [['mined', PAY.mined], ['mined', PAY.ores], ['killed', PAY.killed], ['custom', PAY.custom]]) {
+  for (const [pay, ids] of rows) for (const id of ids.split(/\s+/)) rates.push([`minecraft.${kind}:minecraft.${id}`, pay]);
+}
+let wrongPay = [];
+let paid = 0;
+for (const [criteria, pay] of rates) {
+  const o = pack.objectives.find((x) => x.criteria === criteria);
+  if (!o) continue;   // not in this game version
+  await setScore(WHO, 've.bal', 0);
+  await setScore(WHO, 've.frac', 0);
+  await setScore(WHO, o.name, 10);
+  await as('income/scan');
+  const got = await score(WHO, 've.bal');
+  if (got !== pay) wrongPay.push(`${criteria}: ${got} instead of ${pay}`);
+  paid++;
+}
+ok(wrongPay.length === 0, `all ${paid} earning statistics pay their rate`, wrongPay.slice(0, 5).join(', '));
+ok(paid >= 100, 'at least 100 earning statistics', paid);
+if (pack.objectives.some((o) => o.criteria === 'minecraft.killed:minecraft.frostbite')) ok(paid === rates.length, 'every listed earning exists on this version (26.4+)', `${paid}/${rates.length}`);
+
+// worlds from 1.0.x had numbered income objectives (ve.s0 to ve.s100): load removes them once
+await run('scoreboard objectives add ve.s5 dummy');
+await run('scoreboard objectives add ve.s100 dummy');
+await run('data remove storage vanilla_economy:state income');
+await run('function vanilla_economy:load');
+ok(/Unknown scoreboard objective/i.test(await run('scoreboard players get #x ve.s5')) && /Unknown scoreboard objective/i.test(await run('scoreboard players get #x ve.s100')), 'old numbered income objectives are removed');
+ok(/passed/i.test(await run('execute if data storage vanilla_economy:state {income:2}')), 'migration is marked done');
+await setScore(WHO, 've.bal', 0);
+await setScore(WHO, objOf('minecraft.mined:minecraft.stone'), 5);
+await as('income/scan');
+ok((await score(WHO, 've.bal')) === 1, 'income still works after the migration');
 
 // ---- report ----------------------------------------------------------------------------------------
 r.close();

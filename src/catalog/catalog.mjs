@@ -7,15 +7,17 @@ import { CACHE, MC_VERSION } from '../../tools/mc.mjs';
 import * as D from './data.mjs';
 import { CATS, classify, sortKey } from './categories.mjs';
 
-const V = path.join(CACHE, MC_VERSION);
-const readJson = (f) => JSON.parse(fs.readFileSync(path.join(V, f), 'utf8'));
 const bare = (s) => s.replace(/^minecraft:/, '');
 
 export const PAGE_SIZE = 45;
 // Market depth: coins of sales volume that push an item's price to its floor.
 const DEPTH_VALUE = 60000;
 
-export function loadVanilla() {
+// Game data extracted by tools/extract.mjs into cache/<version>/.
+export function loadVanilla(mcVersion = MC_VERSION) {
+  const V = path.join(CACHE, mcVersion);
+  if (!fs.existsSync(path.join(V, 'version.json'))) throw new Error(`No game data for ${mcVersion}: run "MC_VERSION=${mcVersion} npm run extract"`);
+  const readJson = (f) => JSON.parse(fs.readFileSync(path.join(V, f), 'utf8'));
   const reg = readJson('generated/reports/registries.json');
   const ids = Object.keys(reg['minecraft:item'].entries).map(bare);
   const comps = {};
@@ -326,7 +328,7 @@ export function buildCatalog(van = loadVanilla()) {
   for (const c of cats) {
     for (const s of CATS[c.index].subs) {
       const list = items.filter((it) => it.sub === s.key);
-      if (!list.length) { warnings.push(`sub-category ${s.key} is empty`); continue; }
+      if (!list.length) { if (!s.since) warnings.push(`sub-category ${s.key} is empty`); continue; }
       list.sort((a, b) => (a.special || b.special)
         ? (a.special === b.special ? a.label.localeCompare(b.label) : (a.special ? 1 : -1))
         : sortKey(a.id, s.key).localeCompare(sortKey(b.id, s.key)));

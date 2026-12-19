@@ -1,5 +1,5 @@
 // In-memory data pack: modules register functions, objectives, config values,
-// settings and JSON files; write() emits the folder.
+// settings and JSON files; contents() lists every file it would write.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -49,22 +49,22 @@ export class Pack {
   }
 
   // --- output --------------------------------------------------------------
-  write(dir) {
-    fs.rmSync(dir, { recursive: true, force: true });
-    const put = (rel, content) => {
-      const f = path.join(dir, rel);
-      fs.mkdirSync(path.dirname(f), { recursive: true });
-      fs.writeFileSync(f, content.endsWith('\n') ? content : `${content}\n`);
-    };
-    for (const [name, text] of this.functions) put(`data/${NS}/function/${name}.mcfunction`, text);
-    for (const [file, text] of this.files) put(file, text);
-    put('pack.mcmeta', `${JSON.stringify({
-      pack: {
-        description: [{ text: 'Vanilla Economy ', color: 'gold' }, { text: `v${this.version}`, color: 'yellow' }, { text: ' - chest shop & earnings', color: 'gray' }],
-        min_format: this.format,
-        max_format: this.format,
-      },
-    }, null, 2)}\n`);
-    return { functions: this.functions.size, files: this.files.size };
+  // relative path -> file text (without pack.mcmeta, which the build writes)
+  contents() {
+    const out = new Map();
+    const nl = (t) => (t.endsWith('\n') ? t : `${t}\n`);
+    for (const [name, text] of this.functions) out.set(`data/${NS}/function/${name}.mcfunction`, nl(text));
+    for (const [file, text] of this.files) out.set(file, nl(text));
+    return out;
+  }
+}
+
+// Writes a pack folder from a path -> text map.
+export function writeFiles(dir, files) {
+  fs.rmSync(dir, { recursive: true, force: true });
+  for (const [rel, text] of files) {
+    const f = path.join(dir, rel);
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(f, text);
   }
 }

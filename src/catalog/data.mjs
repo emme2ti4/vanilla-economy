@@ -33,9 +33,10 @@ const P = (price, ids) => { for (const id of ids.trim().split(/\s+/)) BASE[id] =
 // Soil, stone and other bulk blocks
 P(2, 'dirt cobblestone cobbled_deepslate netherrack snowball');
 P(3, 'sand red_sand gravel granite diorite andesite tuff basalt blackstone mud pointed_dripstone');
+P(4, 'icicle');
 P(4, 'grass_block rooted_dirt calcite end_stone clay_ball flint cinnabar sulfur sulfur_spike');
 P(5, 'podzol');
-P(6, 'ice soul_sand soul_soil moss_block pale_moss_block');
+P(6, 'ice brittle_ice soul_sand soul_soil moss_block pale_moss_block');
 P(8, 'magma_block');
 P(12, 'mycelium sculk');
 P(4, 'sculk_vein');
@@ -71,6 +72,8 @@ P(20, 'small_amethyst_bud');
 P(30, 'medium_amethyst_bud');
 P(40, 'large_amethyst_bud');
 P(60, 'amethyst_cluster');
+P(30, 'ice_crystal');
+P(150, 'chiseled_soulshale');
 
 // Wood
 P(8, 'oak_log spruce_log birch_log jungle_log acacia_log dark_oak_log mangrove_log cherry_log pale_oak_log poplar_log crimson_stem warped_stem');
@@ -115,7 +118,7 @@ P(4, 'rabbit_hide');
 P(5, 'feather');
 P(6, 'bone string egg blue_egg brown_egg');
 P(8, 'spider_eye ink_sac chicken');
-P(10, 'white_wool mutton rabbit cod');
+P(10, 'white_wool mutton rabbit cod ice_ball');
 P(12, 'gunpowder honeycomb beef porkchop salmon');
 P(14, 'slime_ball leather');
 P(16, 'glow_ink_sac');
@@ -155,7 +158,7 @@ P(1500, 'diamond_horse_armor diamond_nautilus_armor');
 
 // Music discs
 P(400, 'music_disc_13 music_disc_cat music_disc_blocks music_disc_chirp music_disc_far music_disc_mall music_disc_mellohi music_disc_stal music_disc_strad music_disc_ward music_disc_11 music_disc_wait');
-P(1500, 'music_disc_otherside music_disc_pigstep music_disc_relic music_disc_precipice music_disc_creator music_disc_creator_music_box music_disc_tears music_disc_lava_chicken music_disc_bounce');
+P(1500, 'music_disc_otherside music_disc_pigstep music_disc_relic music_disc_precipice music_disc_creator music_disc_creator_music_box music_disc_tears music_disc_lava_chicken music_disc_bounce music_disc_flurry');
 
 // Loot-only banner patterns and the netherite template
 P(400, 'flow_banner_pattern guster_banner_pattern globe_banner_pattern piglin_banner_pattern');

@@ -14,7 +14,7 @@ const fwd = (p) => p.replace(/\\/g, '/');
 export function mcDir() {
   const d = process.env.MC_DIR || path.join(process.env.APPDATA || '', '.minecraft');
   if (!fs.existsSync(d)) throw new Error(`Minecraft folder not found: ${d} (set MC_DIR)`);
-  return d;
+  return fs.realpathSync(d);   // .minecraft is often a link to another drive; copying into a link fails
 }
 
 export function versionJson() {

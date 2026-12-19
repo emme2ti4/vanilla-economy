@@ -28,7 +28,7 @@ export const PAY = {
   ],
   killed: [
     [20, 'silverfish slime zombified_piglin'], [30, 'magma_cube'], [40, 'endermite'], [50, 'spider piglin vex'],
-    [60, 'zombie husk drowned zombie_villager cave_spider guardian'], [70, 'skeleton stray bogged parched pillager'],
+    [60, 'zombie husk drowned zombie_villager frostbite cave_spider guardian'], [70, 'skeleton stray bogged parched pillager'],
     [80, 'phantom hoglin'], [90, 'creeper'], [100, 'enderman blaze vindicator zoglin'], [120, 'witch wither_skeleton shulker'],
     [150, 'ghast breeze'], [200, 'piglin_brute'], [300, 'evoker ravager'], [2000, 'elder_guardian'],
     [5000, 'warden'], [10000, 'wither'], [20000, 'ender_dragon'],
@@ -58,9 +58,12 @@ export default function income(ctx) {
   const scan = [];
   const reset = [];
   let n = 0;
+  // Objectives are named after their statistic (ve.mined.stone, ve.killed.zombie), so a world
+  // keeps the same objectives when it moves to a game version with more blocks or mobs.
   const add = (criteria, pay, silk) => {
-    const obj = pack.objective(`ve.s${n}`, criteria);
-    F(`income/st/${n}`, `
+    const [kind, id] = criteria.replace(/minecraft\./g, '').split(':');
+    const obj = pack.objective(`ve.${kind}.${id}`, criteria);
+    F(`income/${kind}/${id}`, `
       scoreboard players operation #n ve.tmp = @s ${obj}
       scoreboard players set @s ${obj} 0
       ${silk ? 'execute if items entity @s weapon.mainhand *[minecraft:enchantments~[{enchantments:"minecraft:silk_touch"}]] run return 0' : ''}
@@ -68,7 +71,7 @@ export default function income(ctx) {
       scoreboard players operation #n ve.tmp *= #k ve.tmp
       scoreboard players operation #jt ve.tmp += #n ve.tmp
     `);
-    scan.push(`execute if score @s ${obj} matches 1.. run function vanilla_economy:income/st/${n}`);
+    scan.push(`execute if score @s ${obj} matches 1.. run function vanilla_economy:income/${kind}/${id}`);
     reset.push(`scoreboard players set @s ${obj} 0`);
     n++;
   };
@@ -131,6 +134,13 @@ export default function income(ctx) {
   `);
   // nothing is owed for what happened before the pack was installed / while offline counters ran
   F('income/reset', reset.join('\n'));
+  // Up to 1.0.2 these objectives were numbered (ve.s0 to ve.s100); remove them once.
+  F('income/migrate', `
+    ${Array.from({ length: 101 }, (_, i) => `scoreboard objectives remove ve.s${i}`).join('\n')}
+    data modify storage vanilla_economy:state income set value 2
+  `);
+  pack.hook('load', 'execute unless data storage vanilla_economy:state {income:2} run function vanilla_economy:income/migrate');
+  pack.hook('uninstall', 'data remove storage vanilla_economy:state income');
   pack.hook('first_join', 'function vanilla_economy:income/reset');
   pack.hook('t10', 'function vanilla_economy:income/scan');
 

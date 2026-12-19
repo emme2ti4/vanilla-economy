@@ -1,4 +1,5 @@
 // Shop categories, sub-categories and the rules that sort every item into one.
+// A sub-category with `since` holds items that older game versions don't have, so it may be empty.
 import { COLORS, WOODS } from './data.mjs';
 
 const WOOD_NAMES = { oak: 'Oak', spruce: 'Spruce', birch: 'Birch', jungle: 'Jungle', acacia: 'Acacia', dark_oak: 'Dark Oak', mangrove: 'Mangrove', cherry: 'Cherry', pale_oak: 'Pale Oak', poplar: 'Poplar', bamboo: 'Bamboo', crimson: 'Crimson', warped: 'Warped' };
@@ -11,6 +12,7 @@ export const CATS = [
     { key: 'stone.deepslate', name: 'Deepslate & Tuff', icon: 'deepslate' },
     { key: 'stone.igneous', name: 'Granite, Diorite & Andesite', icon: 'granite' },
     { key: 'stone.sandstone', name: 'Sandstone', icon: 'sandstone' },
+    { key: 'stone.frost', name: 'Calcite, Ice & Snow Bricks', icon: 'polished_calcite_bricks', since: '26.4' },
     { key: 'stone.bricks', name: 'Bricks, Mud & Resin', icon: 'bricks' },
     { key: 'stone.nether', name: 'Blackstone & Nether Brick', icon: 'polished_blackstone_bricks' },
     { key: 'stone.quartz', name: 'Quartz & Prismarine', icon: 'quartz_block' },
@@ -83,18 +85,18 @@ const S = {
   tools: set('shears flint_and_steel fishing_rod brush spyglass compass recovery_compass clock lead name_tag carrot_on_a_stick warped_fungus_on_a_stick bone_meal'),
   weapons: set('bow crossbow trident mace shield arrow spectral_arrow wind_charge totem_of_undying'),
   mounts: set('saddle elytra'),
-  soil: set('dirt coarse_dirt grass_block podzol mycelium rooted_dirt mud muddy_mangrove_roots clay sand red_sand gravel snow snow_block snowball ice packed_ice blue_ice powder_snow'),
+  soil: set('dirt coarse_dirt grass_block podzol mycelium rooted_dirt mud muddy_mangrove_roots clay sand red_sand gravel snow snow_block snowball ice packed_ice blue_ice powder_snow brittle_ice icicle ice_crystal'),
   plants: set('short_grass tall_grass fern large_fern dead_bush bush firefly_bush vine glow_lichen lily_pad azalea flowering_azalea azalea_leaves flowering_azalea_leaves hanging_roots big_dripleaf small_dripleaf moss_block moss_carpet pale_moss_block pale_moss_carpet pale_hanging_moss leaf_litter short_dry_grass tall_dry_grass red_shrub spore_blossom'),
   flowers: set('pink_petals wildflowers open_eyeblossom closed_eyeblossom torchflower pitcher_plant cactus_flower golden_dandelion wither_rose sunflower lilac rose_bush peony'),
   fungi: set('brown_mushroom red_mushroom brown_mushroom_block red_mushroom_block mushroom_stem crimson_fungus warped_fungus crimson_roots warped_roots crimson_nylium warped_nylium nether_wart_block warped_wart_block shroomlight nether_sprouts weeping_vines twisting_vines shelf_mushroom'),
   ocean: set('kelp seagrass sea_pickle sponge wet_sponge turtle_egg dried_kelp_block prismarine_shard prismarine_crystals nautilus_shell heart_of_the_sea conduit'),
-  caves: set('amethyst_block small_amethyst_bud medium_amethyst_bud large_amethyst_bud amethyst_cluster pointed_dripstone dripstone_block calcite sculk sculk_vein sculk_catalyst sculk_shrieker obsidian crying_obsidian cobweb magma_block ochre_froglight verdant_froglight pearlescent_froglight'),
+  caves: set('amethyst_block small_amethyst_bud medium_amethyst_bud large_amethyst_bud amethyst_cluster pointed_dripstone dripstone_block calcite sculk sculk_vein sculk_catalyst sculk_shrieker obsidian crying_obsidian cobweb magma_block ochre_froglight verdant_froglight pearlescent_froglight chiseled_soulshale'),
   nether: set('netherrack soul_sand soul_soil glowstone bone_block chorus_flower end_stone'),
   materials: set('coal charcoal diamond emerald lapis_lazuli quartz amethyst_shard netherite_scrap flint resin_clump glowstone_dust'),
   mineralBlocks: set('coal_block iron_block gold_block diamond_block emerald_block lapis_block netherite_block raw_iron_block raw_gold_block raw_copper_block'),
   crops: set('wheat wheat_seeds beetroot_seeds torchflower_seeds pitcher_pod melon pumpkin carved_pumpkin sugar_cane cactus cocoa_beans nether_wart hay_block melon_seeds pumpkin_seeds'),
   animals: set('leather rabbit_hide feather egg blue_egg brown_egg honeycomb honey_block honeycomb_block ink_sac glow_ink_sac turtle_scute armadillo_scute bee_nest beehive sniffer_egg'),
-  mobs: set('rotten_flesh bone string spider_eye gunpowder slime_ball slime_block ender_pearl ender_eye blaze_rod breeze_rod ghast_tear phantom_membrane shulker_shell dragon_breath nether_star rabbit_foot'),
+  mobs: set('rotten_flesh bone string spider_eye gunpowder slime_ball slime_block ender_pearl ender_eye blaze_rod breeze_rod ghast_tear phantom_membrane shulker_shell dragon_breath nether_star rabbit_foot ice_ball'),
   treasure: set('echo_shard disc_fragment_5 heavy_core trial_key ominous_trial_key dragon_egg experience_bottle enchanted_golden_apple'),
   redstone: set('redstone redstone_torch redstone_block repeater comparator piston sticky_piston observer dispenser dropper hopper lever tripwire_hook target daylight_detector note_block jukebox sculk_sensor calibrated_sculk_sensor redstone_lamp tnt crafter trapped_chest stone_button polished_blackstone_button stone_pressure_plate polished_blackstone_pressure_plate light_weighted_pressure_plate heavy_weighted_pressure_plate iron_door iron_trapdoor'),
   work: set('crafting_table furnace blast_furnace smoker anvil chipped_anvil damaged_anvil grindstone smithing_table cartography_table loom stonecutter fletching_table composter cauldron brewing_stand enchanting_table lectern bookshelf chiseled_bookshelf beacon respawn_anchor lodestone bell end_crystal'),
@@ -147,6 +149,8 @@ const RULES = [
   ['stone.end', (id) => /end_stone|purpur/.test(id)],
   ['stone.quartz', (id) => /quartz|prismarine/.test(id) && !S.ocean.has(id)],
   ['stone.sandstone', (id) => /sandstone/.test(id)],
+  // 26.4: calcite, packed ice and snow building blocks (raw calcite stays under Caves)
+  ['stone.frost', (id) => (/calcite/.test(id) && id !== 'calcite') || /^(packed_ice|snow)_brick|^chiseled_packed_ice$/.test(id)],
   ['stone.deepslate', (id) => /deepslate|tuff/.test(id)],
   ['stone.igneous', (id) => /granite|diorite|andesite/.test(id)],
   ['stone.bricks', (id) => /^(bricks?|brick_|mud_brick|packed_mud|resin_|chiseled_resin)/.test(id) || id === 'brick' || id === 'nether_brick' || id === 'resin_brick'],

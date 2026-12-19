@@ -11,10 +11,12 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { CACHE, ROOT, javaExe, javaArgs } from './mc.mjs';
+import { CACHE, ROOT, MC_VERSION, javaExe, javaArgs } from './mc.mjs';
 import { Rcon } from './rcon.mjs';
 
 export const SERVER_DIR = path.join(CACHE, 'server');
+// one world per game version: a world opened by a newer version can't go back
+const LEVEL = `world-${MC_VERSION}`;
 const PORT = 25591;
 const RCON_PORT = 25592;
 const PW_FILE = path.join(SERVER_DIR, 'rcon.secret');
@@ -31,7 +33,7 @@ function prepare() {
   fs.writeFileSync(path.join(SERVER_DIR, 'eula.txt'), 'eula=true\n');
   fs.writeFileSync(path.join(SERVER_DIR, 'server.properties'), [
     'server-ip=127.0.0.1', `server-port=${PORT}`, 'online-mode=false', 'enforce-secure-profile=false',
-    'level-name=world', 'level-type=minecraft\\:flat', 'generate-structures=false', 'spawn-protection=0',
+    `level-name=${LEVEL}`, 'level-type=minecraft\\:flat', 'generate-structures=false', 'spawn-protection=0',
     'max-players=2', 'view-distance=2', 'simulation-distance=2', 'pause-when-empty-seconds=-1',
     'enable-rcon=true', `rcon.port=${RCON_PORT}`, `rcon.password=${pw}`, 'broadcast-rcon-to-ops=false',
     'enable-query=false', 'enable-status=false', 'motd=economy test', 'sync-chunk-writes=false',
@@ -50,7 +52,7 @@ export async function isUp() {
 }
 
 export function installPack(packDir = DEFAULT_PACK, name = 'vanilla-economy') {
-  const dest = path.join(SERVER_DIR, 'world', 'datapacks', name);
+  const dest = path.join(SERVER_DIR, LEVEL, 'datapacks', name);
   fs.rmSync(dest, { recursive: true, force: true });
   fs.cpSync(packDir, dest, { recursive: true });
   return dest;
@@ -61,7 +63,8 @@ const consoleText = () => (fs.existsSync(CONSOLE) ? fs.readFileSync(CONSOLE, 'ut
 
 // Lines in the log that mean a pack resource failed to load.
 const BAD = /(Failed to load function|Couldn't (load|parse)|Failed to (parse|load|reload)|Parsing error|Unknown or invalid|Invalid (path|JSON)|Errors in registry|Failed to read|Registry loading errors|Missing data pack|Exception|\/ERROR\])/;
-const NOISE = /rcon|RCON|No key layers in MapLike/;
+// rcon chatter, and Windows performance-counter lookups by the server's hardware-info library
+const NOISE = /rcon|RCON|No key layers in MapLike|Perflib|oshi\.|Win32Exception|counter names/;
 export function loadErrors(text) {
   return text.split(/\r?\n/).filter((l) => BAD.test(l) && !NOISE.test(l));
 }

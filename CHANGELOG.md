@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.1.0
+
+- Minecraft **26.4 and 26.4.1** support. The same zip still works on 26.3; on 26.4 it picks up
+  the new content by itself.
+- New on 26.4, 27 more items in the shop:
+  - a new **Calcite, Ice & Snow Bricks** page under Stone & Masonry (21 blocks: calcite,
+    polished calcite and calcite brick variants, packed ice bricks, chiseled packed ice, snow
+    bricks)
+  - Brittle Ice, Icicle and Ice Crystal (Soil, Sand & Ice), Ice Ball (Mob Drops), Chiseled
+    Soulshale (Caves & Deep Dark) and the Flurry music disc
+- Killing a frostbite pays 6 coins, like a zombie.
+- Moving a world from 26.3 to 26.4 keeps every wallet; the shop catalog updates on the first
+  load. Nothing changes for 26.3 worlds.
+- The earnings scoreboards are now named after what they count (`ve.mined.stone`,
+  `ve.killed.zombie`, ...) instead of `ve.s0` to `ve.s100`, so new game versions can't mix them
+  up. The old ones are removed automatically on the first load.
+
 ## 1.0.2
 
 - Fixed: worlds using the pack were flagged as "experimental settings", so Realms would not
