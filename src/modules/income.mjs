@@ -60,12 +60,28 @@ export default function income(ctx) {
   let n = 0;
   // Objectives are named after their statistic (ve.mined.stone, ve.killed.zombie), so a world
   // keeps the same objectives when it moves to a game version with more blocks or mobs.
+  // A mined block that can be placed again (logs, stone, ancient debris...) also counts its
+  // placements (ve.used.<id>, the "used" statistic of its item). Every block placed becomes debt
+  // (ve.debt.<id>) and cancels the pay of the next one of the same kind that is mined, so placing
+  // and breaking pays nothing. The debt has no cap: any cap could be outrun by placing a big batch
+  // first. The cost is that blocks built with (a log cabin) cancel the next ones mined in the wild.
   const add = (criteria, pay, silk) => {
     const [kind, id] = criteria.replace(/minecraft\./g, '').split(':');
     const obj = pack.objective(`ve.${kind}.${id}`, criteria);
+    const placeable = kind === 'mined' && van.ids.includes(id);
+    const used = placeable && pack.objective(`ve.used.${id}`, `minecraft.used:minecraft.${id}`);
+    const debt = placeable && pack.objective(`ve.debt.${id}`);
     F(`income/${kind}/${id}`, `
       scoreboard players operation #n ve.tmp = @s ${obj}
       scoreboard players set @s ${obj} 0
+      ${placeable ? `
+      scoreboard players operation @s ${debt} += @s ${used}
+      scoreboard players set @s ${used} 0
+      scoreboard players operation #c ve.tmp = #n ve.tmp
+      execute if score #c ve.tmp > @s ${debt} run scoreboard players operation #c ve.tmp = @s ${debt}
+      scoreboard players operation @s ${debt} -= #c ve.tmp
+      scoreboard players operation #n ve.tmp -= #c ve.tmp
+      execute if score #n ve.tmp matches ..0 run return 0` : ''}
       ${silk ? 'execute if items entity @s weapon.mainhand *[minecraft:enchantments~[{enchantments:"minecraft:silk_touch"}]] run return 0' : ''}
       scoreboard players set #k ve.tmp ${pay}
       scoreboard players operation #n ve.tmp *= #k ve.tmp
@@ -73,10 +89,12 @@ export default function income(ctx) {
     `);
     scan.push(`execute if score @s ${obj} matches 1.. run function vanilla_economy:income/${kind}/${id}`);
     reset.push(`scoreboard players set @s ${obj} 0`);
+    if (placeable) reset.push(`scoreboard players set @s ${used} 0`, `scoreboard players set @s ${debt} 0`);
     n++;
   };
   const each = (rows, fn) => { for (const [pay, ids] of rows) for (const id of ids.split(/\s+/)) fn(pay, id); };
   each(PAY.mined, (pay, id) => { if (van.blocks.has(id)) add(`minecraft.mined:minecraft.${id}`, pay, false); });
+  // the debt check runs before the Silk Touch one, so a silk-touched ore that was placed still pays off its debt
   each(PAY.ores, (pay, id) => { if (van.blocks.has(id)) add(`minecraft.mined:minecraft.${id}`, pay, true); });
   each(PAY.killed, (pay, id) => { if (van.entities.includes(id)) add(`minecraft.killed:minecraft.${id}`, pay, false); });
   each(PAY.custom, (pay, id) => { if (van.customStats.has(id)) add(`minecraft.custom:minecraft.${id}`, pay, false); });

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.1
+
+- Fixed: placing a block and breaking it again paid every time (logs, stone, dirt, obsidian,
+  and 200 coins per break for ancient debris, which always drops itself). Now every block you
+  place cancels the pay of the next one of the same kind you mine, so it nets to zero. Only
+  crops were protected before.
+- If you build with logs (or any other paid block), the next ones of that kind you mine pay
+  nothing until it evens out.
+- Blocks placed before updating to 1.1.1 aren't counted, so nothing changes for existing builds.
+
 ## 1.1.0
 
 - Minecraft **26.4 and 26.4.1** support. The same zip still works on 26.3; on 26.4 it picks up

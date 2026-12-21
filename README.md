@@ -72,8 +72,10 @@ You are paid automatically, with a small `+N` above your hotbar.
 
 Fractions add up: ten stone blocks make 2 coins.
 
-To keep it fair, two things pay nothing: ores mined with a **Silk Touch** tool (the ore could
-just be placed again), and crops broken before they are ripe or blocks placed and broken again.
+To keep it fair, a few things pay nothing: ores mined with a **Silk Touch** tool, crops broken
+before they are ripe, and **blocks you placed yourself**. Every block you place cancels the pay
+of the next one of the same kind you mine, so placing and breaking the same block over and over
+earns nothing. (If you build with logs, the next logs you chop pay nothing until it evens out.)
 
 ## Prices and selling
 

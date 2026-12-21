@@ -125,9 +125,17 @@ and fish caught. A scoreboard objective with that criterion goes up automaticall
   pack was installed.
 - Rates are in **tenths of a coin**, with the remainder carried over, so 0.2-coin stone adds
   up exactly.
+- **Placed blocks** (since 1.1.1): every paid block that has an item of the same id (logs,
+  stone, dirt, obsidian, ores, ancient debris...) also counts its placements, through the
+  `minecraft.used` statistic of that item (`ve.used.oak_log`). Placements become debt
+  (`ve.debt.oak_log`), and each mined block first pays off debt before it earns anything. So
+  placing and breaking nets to zero, whatever the batch size. The debt has no cap on purpose:
+  with a cap, placing a large batch first and breaking it all would pay for the overflow. The
+  price is that blocks used in a build cancel the pay of the next ones of that kind mined in
+  the wild.
 - **Silk Touch**: ore counters are skipped when the main hand matches
-  `*[minecraft:enchantments~[{enchantments:"minecraft:silk_touch"}]]`, because a silk-touched
-  ore can be placed and mined again forever.
+  `*[minecraft:enchantments~[{enchantments:"minecraft:silk_touch"}]]`. The debt is paid off
+  before this check, so a silk-touched ore that was placed doesn't leave debt behind.
 - **Crops** are the tricky one: breaking an unripe wheat plant counts as "mined" too. So a
   harvest only pays when produce actually arrived: the pack tracks harvests and, separately,
   produce picked up minus produce dropped and planted/placed, and pays the smaller of the two.

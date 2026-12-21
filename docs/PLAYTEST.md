@@ -10,6 +10,8 @@ If something looks wrong, note the step number.
 - [ ] Break a few dirt and stone blocks, chop a log: a small `+N` appears above the hotbar
       and `/trigger balance` goes up.
 - [ ] Kill a mob (at night): it pays.
+- [ ] Place a log from your inventory and break it again: no `+N`, the balance doesn't move.
+      Then chop a log from a tree: it pays again.
 
 ## 3. Opening the shop
 - [ ] `/trigger shop` — a double chest named "Shop" appears right in front of you.
