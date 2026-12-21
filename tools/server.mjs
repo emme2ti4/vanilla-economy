@@ -38,6 +38,8 @@ function prepare() {
     'enable-rcon=true', `rcon.port=${RCON_PORT}`, `rcon.password=${pw}`, 'broadcast-rcon-to-ops=false',
     'enable-query=false', 'enable-status=false', 'motd=economy test', 'sync-chunk-writes=false',
     'function-permission-level=2', 'difficulty=peaceful', 'gamemode=survival',
+    // offline mode: a real account joining for a playtest has a different id than its whitelist entry
+    'white-list=false',
   ].join('\n') + '\n');
   return pw;
 }

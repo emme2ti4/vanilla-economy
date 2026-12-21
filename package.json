@@ -11,6 +11,7 @@
     "build": "node build.mjs",
     "test": "node tools/test-server.mjs",
     "world": "node tools/make-world.mjs",
-    "prices": "node tools/catalog-report.mjs"
+    "prices": "node tools/catalog-report.mjs",
+    "playtest": "node tools/playtest.mjs"
   }
 }

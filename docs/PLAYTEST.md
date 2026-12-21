@@ -3,6 +3,24 @@
 Any survival world on Minecraft 26.3 or 26.4 with the pack installed (`npm run world` makes one). No cheats needed.
 If something looks wrong, note the step number.
 
+## Quick setup on a local server
+
+`npm test` already checks the pack's logic. To see how the game itself counts something (for example
+placed blocks), `tools/playtest.mjs` does the server side for you:
+
+```
+MC_VERSION=26.4.1 npm run playtest -- up      # build, start the server, make a stone test spot
+# in the game: Multiplayer → Direct Connection → 127.0.0.1:25591
+npm run playtest -- kit                       # tools and blocks in the hotbar, aimed at the target cell
+npm run playtest -- aim oak_log               # a "natural" log in the target cell (placed by the server)
+npm run playtest -- score                     # wallet, fraction and placement debt
+npm run playtest -- down
+```
+
+You stand still looking at the cell two blocks ahead: left click breaks what's there, right click
+with a block in hand places one there. Set `MC_VERSION` the same way for every command (in PowerShell:
+`$env:MC_VERSION = "26.4.1"`).
+
 ## 1. Start
 - [ ] A welcome message appears; `/trigger balance` shows `Wallet: 250`.
 

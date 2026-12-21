@@ -41,7 +41,8 @@ export class Rcon {
       body.copy(pkt, 12);
       this.pending.set(id, resolve);
       this.sock.write(pkt, (e) => e && reject(e));
-      setTimeout(() => { if (this.pending.delete(id)) reject(new Error(`RCON timeout: ${payload.slice(0, 80)}`)); }, 30000);
+      // unref: the timer alone must not keep the process alive once the answer has arrived
+      setTimeout(() => { if (this.pending.delete(id)) reject(new Error(`RCON timeout: ${payload.slice(0, 80)}`)); }, 30000).unref();
     });
   }
   async cmd(command) { return (await this.send(2, command)).body; }
