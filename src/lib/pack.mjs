@@ -18,7 +18,7 @@ export class Pack {
     this.files = new Map();
     this.objectives = [];
     this.config = [];
-    this.hooks = { load: [], tick: [], t10: [], second: [], second_global: [], join: [], first_join: [], session_start: [], session_end: [], uninstall: [], selftest: [] };
+    this.hooks = { load: [], tick: [], t10_first: [], t10: [], second: [], second_global: [], join: [], first_join: [], session_start: [], session_end: [], uninstall: [], selftest: [] };
   }
 
   // --- functions -----------------------------------------------------------

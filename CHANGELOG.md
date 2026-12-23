@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.0
+
+- Minecraft **26.1 and 26.2** support: the same zip now works on every 26.x release (26.1,
+  26.1.1, 26.1.2, 26.2, 26.3, 26.4, 26.4.1). The shop shows what your version has: 1,400 items
+  on 26.1, 1,430 on 26.2, 1,535 on 26.3, 1,562 on 26.4.
+- Fixed for LAN and Realms: one player could place blocks for another to mine at full pay,
+  because placed blocks were counted per player. The count is now shared by the whole world:
+  any block placed cancels the pay of the next one of the same kind mined, whoever mines it.
+  In singleplayer nothing changes.
+- Worlds from 1.1.1 keep what was already counted: every player's placed blocks are added to
+  the shared count on the first load.
+
 ## 1.1.1
 
 - Fixed: placing a block and breaking it again paid every time (logs, stone, dirt, obsidian,

@@ -1,6 +1,6 @@
 # Playtest checklist (about 5 minutes)
 
-Any survival world on Minecraft 26.3 or 26.4 with the pack installed (`npm run world` makes one). No cheats needed.
+Any survival world on Minecraft 26.1 to 26.4 with the pack installed (`npm run world` makes one). No cheats needed.
 If something looks wrong, note the step number.
 
 ## Quick setup on a local server

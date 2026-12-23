@@ -61,8 +61,13 @@ async function score(p) {
     `scoreboard players get ${p} ve.bal`, `scoreboard players get ${p} ve.frac`, `scoreboard players list ${p}`,
   ], { quiet: true });
   const num = (s) => (s.match(/has (-?\d+)/) || [])[1] ?? '?';
-  const owed = [...all.matchAll(/\[(ve\.(?:debt|used)\.[a-z_]+)\]: (-?\d+)/g)].filter((m) => m[2] !== '0').map((m) => `${m[1]}=${m[2]}`);
-  console.log(`${p}: wallet ${num(bal)}, fraction ${num(frac)}/10${owed.length ? `, ${owed.join(', ')}` : ''}`);
+  const pending = [...all.matchAll(/\[(ve\.used\.[a-z_]+)\]: (-?\d+)/g)].filter((m) => m[2] !== '0').map((m) => `${m[1]}=${m[2]}`);
+  // the placement debt is shared by the world: #<id> in ve.debt
+  const ids = [...all.matchAll(/\[ve\.used\.([a-z_]+)\]/g)].map((m) => m[1]);
+  const debts = await rcon(ids.map((id) => `scoreboard players get #${id} ve.debt`), { quiet: true });
+  const owed = ids.map((id, i) => [id, num(debts[i])]).filter(([, v]) => v !== '0' && v !== '?').map(([id, v]) => `debt ${id}=${v}`);
+  const extra = [...pending, ...owed];
+  console.log(`${p}: wallet ${num(bal)}, fraction ${num(frac)}/10${extra.length ? `, ${extra.join(', ')}` : ''}`);
 }
 
 async function aim(p, block) {

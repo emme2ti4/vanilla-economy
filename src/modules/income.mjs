@@ -62,24 +62,36 @@ export default function income(ctx) {
   // keeps the same objectives when it moves to a game version with more blocks or mobs.
   // A mined block that can be placed again (logs, stone, ancient debris...) also counts its
   // placements (ve.used.<id>, the "used" statistic of its item). Every block placed becomes debt
-  // (ve.debt.<id>) and cancels the pay of the next one of the same kind that is mined, so placing
-  // and breaking pays nothing. The debt has no cap: any cap could be outrun by placing a big batch
-  // first. The cost is that blocks built with (a log cabin) cancel the next ones mined in the wild.
+  // and cancels the pay of the next one of the same kind that is mined, so placing and breaking
+  // pays nothing. The debt is shared by the whole world (#<id> in ve.debt): with one debt per
+  // player, a friend could place blocks for you to mine at full pay. Placements of every player
+  // are added before anyone's mining is paid (the t10_first hook). The debt has no cap: any cap
+  // could be outrun by placing a big batch first. The cost is that blocks built with (a log cabin)
+  // cancel the next ones mined in the wild, by anyone.
+  const debt = pack.objective('ve.debt');
+  const placedChecks = [];
+  const debtIds = [];
   const add = (criteria, pay, silk) => {
     const [kind, id] = criteria.replace(/minecraft\./g, '').split(':');
     const obj = pack.objective(`ve.${kind}.${id}`, criteria);
     const placeable = kind === 'mined' && van.ids.includes(id);
     const used = placeable && pack.objective(`ve.used.${id}`, `minecraft.used:minecraft.${id}`);
-    const debt = placeable && pack.objective(`ve.debt.${id}`);
+    if (placeable) {
+      F(`income/placed/${id}`, `
+        scoreboard players operation #${id} ${debt} += @s ${used}
+        scoreboard players set @s ${used} 0
+      `);
+      placedChecks.push(`execute if score @s ${used} matches 1.. run function vanilla_economy:income/placed/${id}`);
+      debtIds.push(id);
+    }
     F(`income/${kind}/${id}`, `
       scoreboard players operation #n ve.tmp = @s ${obj}
       scoreboard players set @s ${obj} 0
       ${placeable ? `
-      scoreboard players operation @s ${debt} += @s ${used}
-      scoreboard players set @s ${used} 0
+      execute if score @s ${used} matches 1.. run function vanilla_economy:income/placed/${id}
       scoreboard players operation #c ve.tmp = #n ve.tmp
-      execute if score #c ve.tmp > @s ${debt} run scoreboard players operation #c ve.tmp = @s ${debt}
-      scoreboard players operation @s ${debt} -= #c ve.tmp
+      execute if score #c ve.tmp > #${id} ${debt} run scoreboard players operation #c ve.tmp = #${id} ${debt}
+      scoreboard players operation #${id} ${debt} -= #c ve.tmp
       scoreboard players operation #n ve.tmp -= #c ve.tmp
       execute if score #n ve.tmp matches ..0 run return 0` : ''}
       ${silk ? 'execute if items entity @s weapon.mainhand *[minecraft:enchantments~[{enchantments:"minecraft:silk_touch"}]] run return 0' : ''}
@@ -89,7 +101,7 @@ export default function income(ctx) {
     `);
     scan.push(`execute if score @s ${obj} matches 1.. run function vanilla_economy:income/${kind}/${id}`);
     reset.push(`scoreboard players set @s ${obj} 0`);
-    if (placeable) reset.push(`scoreboard players set @s ${used} 0`, `scoreboard players set @s ${debt} 0`);
+    if (placeable) reset.push(`scoreboard players set @s ${used} 0`);
     n++;
   };
   const each = (rows, fn) => { for (const [pay, ids] of rows) for (const id of ids.split(/\s+/)) fn(pay, id); };
@@ -152,12 +164,25 @@ export default function income(ctx) {
   `);
   // nothing is owed for what happened before the pack was installed / while offline counters ran
   F('income/reset', reset.join('\n'));
-  // Up to 1.0.2 these objectives were numbered (ve.s0 to ve.s100); remove them once.
+  // placements of every online player become shared debt before anyone's mining is paid
+  F('income/placed', placedChecks.join('\n'));
+  pack.hook('t10_first', 'function vanilla_economy:income/placed');
+  // Up to 1.0.2 the income objectives were numbered (ve.s0 to ve.s100): remove them. In 1.1.1 the
+  // debt was per player (ve.debt.<id>): add every player's debt to the shared one and remove those
+  // objectives. Commands on objectives a world never had just fail, harmlessly.
   F('income/migrate', `
     ${Array.from({ length: 101 }, (_, i) => `scoreboard objectives remove ve.s${i}`).join('\n')}
-    data modify storage vanilla_economy:state income set value 2
+    ${debtIds.map((id) => `
+      scoreboard players set #g ve.tmp 0
+      scoreboard players operation #g ve.tmp += * ve.debt.${id}
+      scoreboard players operation #${id} ${debt} += #g ve.tmp
+      scoreboard objectives remove ve.debt.${id}`).join('\n')}
+    data modify storage vanilla_economy:state income set value 3
   `);
-  pack.hook('load', 'execute unless data storage vanilla_economy:state {income:2} run function vanilla_economy:income/migrate');
+  pack.hook('load', `
+    execute unless data storage vanilla_economy:state {income:3} run function vanilla_economy:income/migrate
+    ${debtIds.map((id) => `scoreboard players add #${id} ${debt} 0`).join('\n')}
+  `);
   pack.hook('uninstall', 'data remove storage vanilla_economy:state income');
   pack.hook('first_join', 'function vanilla_economy:income/reset');
   pack.hook('t10', 'function vanilla_economy:income/scan');

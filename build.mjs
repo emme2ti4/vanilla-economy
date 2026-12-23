@@ -16,12 +16,12 @@ import shop from './src/modules/shop.mjs';
 import income from './src/modules/income.mjs';
 
 export const VERSION = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
-export const DIST = path.join(ROOT, 'dist');
+export const DIST = process.env.VE_DIST ? path.resolve(process.env.VE_DIST) : path.join(ROOT, 'dist');
 export const PACK_DIR = path.join(DIST, 'Vanilla-Economy');
 export const ZIP_NAME = `Vanilla-Economy-${VERSION}.zip`;
 
 // Game versions the zip supports, oldest first, one per data pack format.
-export const TARGETS = ['26.3', '26.4.1'];
+export const TARGETS = ['26.1', '26.2', '26.3', '26.4.1'];
 
 // Realms only runs worlds whose data packs add no registry content: any dialog, worldgen,
 // variant, etc. marks the world as "experimental settings". Allow only functions.

@@ -1,6 +1,6 @@
 {
   "name": "vanilla-economy",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "description": "A chest shop and activity earnings for singleplayer Minecraft Java, as a vanilla data pack.",
@@ -10,6 +10,7 @@
     "extract": "node tools/extract.mjs",
     "build": "node build.mjs",
     "test": "node tools/test-server.mjs",
+    "test:all": "node tools/test-all.mjs",
     "world": "node tools/make-world.mjs",
     "prices": "node tools/catalog-report.mjs",
     "playtest": "node tools/playtest.mjs"

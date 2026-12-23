@@ -73,7 +73,7 @@ export function javaExe() {
 // Java @argfile holding the classpath (keeps the command line short).
 export function argFile() {
   fs.mkdirSync(CACHE, { recursive: true });
-  const f = path.join(CACHE, 'classpath.args');
+  const f = path.join(CACHE, `classpath-${MC_VERSION}.args`);
   fs.writeFileSync(f, `-cp "${classpath().map(fwd).join(';')}"\n`);
   return f;
 }

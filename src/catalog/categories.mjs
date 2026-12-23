@@ -6,7 +6,7 @@ const WOOD_NAMES = { oak: 'Oak', spruce: 'Spruce', birch: 'Birch', jungle: 'Jung
 const WOOD_ICONS = { bamboo: 'bamboo_block', crimson: 'crimson_stem', warped: 'warped_stem' };
 
 export const CATS = [
-  { key: 'wood', name: 'Wood', icon: 'oak_log', subs: WOODS.map((w) => ({ key: `wood.${w}`, name: WOOD_NAMES[w], icon: WOOD_ICONS[w] || `${w}_log` })) },
+  { key: 'wood', name: 'Wood', icon: 'oak_log', subs: WOODS.map((w) => ({ key: `wood.${w}`, name: WOOD_NAMES[w], icon: WOOD_ICONS[w] || `${w}_log`, ...(w === 'poplar' ? { since: '26.3' } : {}) })) },
   { key: 'stone', name: 'Stone & Masonry', icon: 'stone_bricks', subs: [
     { key: 'stone.stone', name: 'Stone & Cobblestone', icon: 'stone' },
     { key: 'stone.deepslate', name: 'Deepslate & Tuff', icon: 'deepslate' },
@@ -17,7 +17,7 @@ export const CATS = [
     { key: 'stone.nether', name: 'Blackstone & Nether Brick', icon: 'polished_blackstone_bricks' },
     { key: 'stone.quartz', name: 'Quartz & Prismarine', icon: 'quartz_block' },
     { key: 'stone.end', name: 'End Stone & Purpur', icon: 'purpur_block' },
-    { key: 'stone.sulfur', name: 'Sulfur & Cinnabar', icon: 'sulfur_bricks' },
+    { key: 'stone.sulfur', name: 'Sulfur & Cinnabar', icon: 'sulfur_bricks', since: '26.2' },
     { key: 'stone.copper', name: 'Copper', icon: 'copper_block' },
     { key: 'stone.waxed', name: 'Waxed Copper', icon: 'waxed_cut_copper' },
   ] },

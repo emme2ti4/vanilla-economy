@@ -168,11 +168,13 @@ export function finalize(ctx) {
     scoreboard players add #tick ve.tmp 1
     scoreboard players operation #m10 ve.tmp = #tick ve.tmp
     scoreboard players operation #m10 ve.tmp %= #10 ve.c
+    execute if score #m10 ve.tmp matches 0 as @a run function vanilla_economy:tick/t10_first
     execute if score #m10 ve.tmp matches 0 as @a run function vanilla_economy:tick/t10
     scoreboard players operation #m20 ve.tmp = #tick ve.tmp
     scoreboard players operation #m20 ve.tmp %= #20 ve.c
     execute if score #m20 ve.tmp matches 0 as @a at @s run function vanilla_economy:tick/second
   `);
+  hookFn('tick/t10_first', pack.hooks.t10_first);
   hookFn('tick/t10', pack.hooks.t10);
   F('tick/second', `
     function vanilla_economy:player/enable

@@ -14,15 +14,16 @@ import { fileURLToPath } from 'node:url';
 import { CACHE, ROOT, MC_VERSION, javaExe, javaArgs } from './mc.mjs';
 import { Rcon } from './rcon.mjs';
 
-export const SERVER_DIR = path.join(CACHE, 'server');
+// VE_SERVER, VE_PORT, VE_DIST and VE_HEAP let tools/test-all.mjs run several servers side by side
+export const SERVER_DIR = process.env.VE_SERVER ? path.resolve(process.env.VE_SERVER) : path.join(CACHE, 'server');
 // one world per game version: a world opened by a newer version can't go back
 const LEVEL = `world-${MC_VERSION}`;
-const PORT = 25591;
-const RCON_PORT = 25592;
+const PORT = Number(process.env.VE_PORT || 25591);
+const RCON_PORT = PORT + 1;
 const PW_FILE = path.join(SERVER_DIR, 'rcon.secret');
 const LOG = path.join(SERVER_DIR, 'logs', 'latest.log');
 const CONSOLE = path.join(SERVER_DIR, 'console.log');
-export const DEFAULT_PACK = path.join(ROOT, 'dist', 'Vanilla-Economy');
+export const DEFAULT_PACK = path.join(process.env.VE_DIST ? path.resolve(process.env.VE_DIST) : path.join(ROOT, 'dist'), 'Vanilla-Economy');
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -77,7 +78,7 @@ export async function up() {
   prepare();
   fs.mkdirSync(path.join(SERVER_DIR, 'logs'), { recursive: true });
   const out = fs.openSync(CONSOLE, 'w');
-  const child = spawn(javaExe(), javaArgs('net.minecraft.server.Main', ['--nogui'], ['-Xmx2G']), {
+  const child = spawn(javaExe(), javaArgs('net.minecraft.server.Main', ['--nogui'], [`-Xmx${process.env.VE_HEAP || '2G'}`]), {
     cwd: SERVER_DIR, detached: true, stdio: ['ignore', out, out], windowsHide: true,
   });
   child.unref();
